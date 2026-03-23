@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle != null ? pageTitle + ' - VetCare Plus' : 'VetCare Plus'}">VetCare Plus</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a th:href="@{/medicines}" class="brand-link">
+                    <span class="brand-icon">💊</span>
+                    <span class="brand-text">VetCare Plus</span>
+                </a>
+            </div>
+            <div class="navbar-menu">
+                <a th:href="@{/medicines}" class="nav-link">All Medicines</a>
+                <a th:href="@{/medicines/new}" class="nav-link">Add Medicine</a>
+                <a th:href="@{/medicines/expired}" class="nav-link">Expired</a>
+                <a th:href="@{/medicines/low-stock}" class="nav-link">Low Stock</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success">
+                <span th:text="${successMessage}"></span>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-error">
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <!-- Page Content -->
+            <div th:replace="${content}"></div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 VetCare Plus System. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

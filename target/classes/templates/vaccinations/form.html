@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit ? 'Edit Vaccination' : 'Add Vaccination'} + ' - VetCare Plus'">Add Vaccination - VetCare Plus</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/themes.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a th:href="@{/medicines}" class="brand-link">
+                    <span class="brand-icon">💊</span>
+                    <span class="brand-text">VetCare Plus</span>
+                </a>
+            </div>
+            <div class="navbar-menu">
+                <a th:href="@{/medicines}" class="nav-link">Medicines</a>
+                <a th:href="@{/sales}" class="nav-link">Sales</a>
+                <a th:href="@{/vaccinations}" class="nav-link">Vaccinations</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link">Admin</a>
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit" class="nav-link">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 th:text="${isEdit ? 'Edit Vaccination Record' : 'Add New Vaccination Record'}">Add New Vaccination Record</h1>
+                <div class="header-actions">
+                    <a th:href="@{/vaccinations}" class="btn btn-secondary">← Back to List</a>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="form-container">
+                <form th:action="${isEdit ? '/vaccinations/' + vaccination.id : '/vaccinations'}" 
+                      th:object="${vaccination}" 
+                      method="post" 
+                      class="medicine-form">
+                    
+                    <div class="form-section">
+                        <h2>Pet Information</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="petName">Pet Name *</label>
+                                <input type="text" id="petName" th:field="*{petName}" 
+                                       class="form-control" required>
+                                <span class="error-message" th:if="${#fields.hasErrors('petName')}" 
+                                      th:errors="*{petName}">Error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="petType">Pet Type *</label>
+                                <select id="petType" th:field="*{petType}" class="form-control" required>
+                                    <option value="">Select Pet Type</option>
+                                    <option th:each="type : ${petTypes}"
+                                            th:value="${type.name}"
+                                            th:text="${type.name}">Pet Type</option>
+                                </select>
+                                <span class="error-message" th:if="${#fields.hasErrors('petType')}"
+                                      th:errors="*{petType}">Error</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>Owner Information</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="ownerName">Owner Name *</label>
+                                <input type="text" id="ownerName" th:field="*{ownerName}" 
+                                       class="form-control" required>
+                                <span class="error-message" th:if="${#fields.hasErrors('ownerName')}" 
+                                      th:errors="*{ownerName}">Error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ownerContact">Contact Number</label>
+                                <input type="text" id="ownerContact" th:field="*{ownerContact}" 
+                                       class="form-control" placeholder="e.g., +91-9876543210">
+                                <span class="error-message" th:if="${#fields.hasErrors('ownerContact')}" 
+                                      th:errors="*{ownerContact}">Error</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>Vaccine Information</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="vaccineName">Vaccine Name *</label>
+                                <input type="text" id="vaccineName" th:field="*{vaccineName}" 
+                                       class="form-control" required placeholder="e.g., Nobivac Rabies">
+                                <span class="error-message" th:if="${#fields.hasErrors('vaccineName')}" 
+                                      th:errors="*{vaccineName}">Error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="vaccineType">Vaccine Type *</label>
+                                <select id="vaccineType" th:field="*{vaccineType}" class="form-control" required>
+                                    <option value="">Select Vaccine Type</option>
+                                    <option th:each="type : ${vaccineTypes}"
+                                            th:value="${type.name}"
+                                            th:text="${type.name + (type.recommendedFor != null ? ' (' + type.recommendedFor + ')' : '')}">Vaccine Type</option>
+                                </select>
+                                <span class="error-message" th:if="${#fields.hasErrors('vaccineType')}"
+                                      th:errors="*{vaccineType}">Error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="batchNumber">Batch Number</label>
+                                <input type="text" id="batchNumber" th:field="*{batchNumber}" 
+                                       class="form-control" placeholder="e.g., BATCH-2024-001">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cost">Cost (₹)</label>
+                                <input type="number" id="cost" th:field="*{cost}" 
+                                       class="form-control" step="0.01" min="0" placeholder="0.00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>Vaccination Details</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="vaccinationDate">Vaccination Date *</label>
+                                <input type="date" id="vaccinationDate" th:field="*{vaccinationDate}" 
+                                       class="form-control" required>
+                                <span class="error-message" th:if="${#fields.hasErrors('vaccinationDate')}" 
+                                      th:errors="*{vaccinationDate}">Error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="nextDueDate">Next Due Date *</label>
+                                <input type="date" id="nextDueDate" th:field="*{nextDueDate}" 
+                                       class="form-control" required>
+                                <span class="error-message" th:if="${#fields.hasErrors('nextDueDate')}" 
+                                      th:errors="*{nextDueDate}">Error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="veterinarianName">Veterinarian Name</label>
+                                <input type="text" id="veterinarianName" th:field="*{veterinarianName}" 
+                                       class="form-control" placeholder="Dr. Name">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">Notes</label>
+                            <textarea id="notes" th:field="*{notes}" 
+                                      class="form-control" rows="4" 
+                                      placeholder="Any additional notes or observations..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <span th:text="${isEdit ? 'Update Vaccination' : 'Save Vaccination'}">Save Vaccination</span>
+                        </button>
+                        <a th:href="@{/vaccinations}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 VetCare Plus System. All rights reserved.</p>
+        </div>
+    </footer>
+    <script th:src="@{/js/theme-switcher.js}"></script>
+</body>
+</html>

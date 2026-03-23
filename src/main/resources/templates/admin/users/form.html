@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit ? 'Edit User' : 'Add User'} + ' - VetCare Plus'">Add User - VetCare Plus</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/themes.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a th:href="@{/medicines}" class="brand-link">
+                    <span class="brand-icon">💊</span>
+                    <span class="brand-text">VetCare Plus</span>
+                </a>
+            </div>
+            <div class="navbar-menu">
+                <a th:href="@{/medicines}" class="nav-link">Medicines</a>
+                <a th:href="@{/sales}" class="nav-link">Sales</a>
+                <a th:href="@{/vaccinations}" class="nav-link">Vaccinations</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link">Admin</a>
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit" class="nav-link">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 th:text="${isEdit ? 'Edit User' : 'Add New User'}">Add New User</h1>
+                <div class="header-actions">
+                    <a th:href="@{/admin/users}" class="btn btn-secondary">← Back to Users</a>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="form-container">
+                <form th:action="${isEdit ? '/admin/users/' + user.id : '/admin/users'}" 
+                      th:object="${user}" 
+                      method="post" 
+                      class="medicine-form">
+                    
+                    <div class="form-section">
+                        <h2>Account Information</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="username">Username *</label>
+                                <input type="text" id="username" th:field="*{username}" 
+                                       class="form-control" required
+                                       th:readonly="${isEdit}"
+                                       placeholder="Enter username">
+                                <small th:if="${isEdit}" style="color: #666;">Username cannot be changed</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="fullName">Full Name *</label>
+                                <input type="text" id="fullName" th:field="*{fullName}" 
+                                       class="form-control" required
+                                       placeholder="Enter full name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" th:field="*{email}" 
+                                       class="form-control"
+                                       placeholder="user@example.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phone">Phone</label>
+                                <input type="text" id="phone" th:field="*{phone}" 
+                                       class="form-control"
+                                       placeholder="+91-9876543210">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>Password</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="password" th:text="${isEdit ? 'New Password (leave blank to keep current)' : 'Password *'}">Password</label>
+                                <input type="password" id="password" th:field="*{password}" 
+                                       class="form-control"
+                                       th:required="${!isEdit}"
+                                       placeholder="Enter password"
+                                       minlength="6">
+                                <small style="color: #666;">Minimum 6 characters</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>Role & Status</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="role">Role *</label>
+                                <select id="role" th:field="*{role}" class="form-control" required>
+                                    <option value="">Select Role</option>
+                                    <option value="USER">USER - Regular User</option>
+                                    <option value="MANAGER">MANAGER - Manager</option>
+                                    <option value="ADMIN">ADMIN - Administrator</option>
+                                </select>
+                                <small style="color: #666;">
+                                    <strong>USER:</strong> Can view and manage medicines, sales, vaccinations<br>
+                                    <strong>MANAGER:</strong> Same as USER with additional permissions<br>
+                                    <strong>ADMIN:</strong> Full access including user management
+                                </small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="enabled">Status *</label>
+                                <select id="enabled" th:field="*{enabled}" class="form-control" required>
+                                    <option th:value="true">Active</option>
+                                    <option th:value="false">Disabled</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <span th:text="${isEdit ? 'Update User' : 'Create User'}">Create User</span>
+                        </button>
+                        <a th:href="@{/admin/users}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 VetCare Plus System. All rights reserved.</p>
+        </div>
+    </footer>
+    <script th:src="@{/js/theme-switcher.js}"></script>
+</body>
+</html>

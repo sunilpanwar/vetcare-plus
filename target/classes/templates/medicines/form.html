@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit ? 'Edit Medicine' : 'Add Medicine'} + ' - VetCare Plus'">Add Medicine - VetCare Plus</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/themes.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a th:href="@{/medicines}" class="brand-link">
+                    <span class="brand-icon">💊</span>
+                    <span class="brand-text">VetCare Plus</span>
+                </a>
+            </div>
+            <div class="navbar-menu">
+                <a th:href="@{/medicines}" class="nav-link">Medicines</a>
+                <a th:href="@{/sales}" class="nav-link">Sales</a>
+                <a th:href="@{/vaccinations}" class="nav-link">Vaccinations</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link">Admin</a>
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit" class="nav-link">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Flash Messages -->
+            <div th:if="${errorMessage}" class="alert alert-error">
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 th:text="${isEdit ? 'Edit Medicine' : 'Add New Medicine'}">Add New Medicine</h1>
+                <a th:href="@{/medicines}" class="btn btn-secondary">← Back to List</a>
+            </div>
+
+            <!-- Medicine Form -->
+            <div class="form-container">
+                <form th:action="${isEdit ? '/medicines/edit/' + medicineDTO.id : '/medicines'}" 
+                      th:object="${medicineDTO}" 
+                      method="post" 
+                      class="medicine-form">
+                    
+                    <!-- Basic Information -->
+                    <div class="form-section">
+                        <h2 class="section-title">Basic Information</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="barcode">Barcode <span class="required">*</span></label>
+                                <input type="text" id="barcode" th:field="*{barcode}" 
+                                       class="form-control" 
+                                       th:classappend="${#fields.hasErrors('barcode')} ? 'error' : ''"
+                                       placeholder="Enter barcode" required>
+                                <span class="error-message" th:if="${#fields.hasErrors('barcode')}" 
+                                      th:errors="*{barcode}">Barcode error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="name">Medicine Name <span class="required">*</span></label>
+                                <input type="text" id="name" th:field="*{name}" 
+                                       class="form-control" 
+                                       th:classappend="${#fields.hasErrors('name')} ? 'error' : ''"
+                                       placeholder="Enter medicine name" required>
+                                <span class="error-message" th:if="${#fields.hasErrors('name')}" 
+                                      th:errors="*{name}">Name error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="manufacturer">Manufacturer</label>
+                                <input type="text" id="manufacturer" th:field="*{manufacturer}" 
+                                       class="form-control" 
+                                       placeholder="Enter manufacturer name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="category">Category</label>
+                                <input type="text" id="category" th:field="*{category}" 
+                                       class="form-control" 
+                                       placeholder="e.g., Antibiotics, Pain Relief">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dates -->
+                    <div class="form-section">
+                        <h2 class="section-title">Dates</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="manufacturingDate">Manufacturing Date</label>
+                                <input type="date" id="manufacturingDate" name="manufacturingDate"
+                                       th:value="${medicineDTO.manufacturingDate != null ? medicineDTO.manufacturingDate : ''}"
+                                       class="form-control">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="expiryDate">Expiry Date <span class="required">*</span></label>
+                                <input type="date" id="expiryDate" name="expiryDate"
+                                       th:value="${medicineDTO.expiryDate != null ? medicineDTO.expiryDate : ''}"
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('expiryDate')} ? 'error' : ''"
+                                       required>
+                                <span class="error-message" th:if="${#fields.hasErrors('expiryDate')}"
+                                      th:errors="*{expiryDate}">Expiry date error</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pricing -->
+                    <div class="form-section">
+                        <h2 class="section-title">Pricing</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="mrp">MRP (₹) <span class="required">*</span></label>
+                                <input type="number" id="mrp" th:field="*{mrp}" 
+                                       class="form-control" 
+                                       th:classappend="${#fields.hasErrors('mrp')} ? 'error' : ''"
+                                       step="0.01" min="0.01" placeholder="0.00" required>
+                                <span class="error-message" th:if="${#fields.hasErrors('mrp')}" 
+                                      th:errors="*{mrp}">MRP error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="buyingPrice">Buying Price (₹) <span class="required">*</span></label>
+                                <input type="number" id="buyingPrice" th:field="*{buyingPrice}" 
+                                       class="form-control" 
+                                       th:classappend="${#fields.hasErrors('buyingPrice')} ? 'error' : ''"
+                                       step="0.01" min="0.01" placeholder="0.00" required>
+                                <span class="error-message" th:if="${#fields.hasErrors('buyingPrice')}" 
+                                      th:errors="*{buyingPrice}">Buying price error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="sellingPrice">Selling Price (₹) <span class="required">*</span></label>
+                                <input type="number" id="sellingPrice" th:field="*{sellingPrice}" 
+                                       class="form-control" 
+                                       th:classappend="${#fields.hasErrors('sellingPrice')} ? 'error' : ''"
+                                       step="0.01" min="0.01" placeholder="0.00" required>
+                                <span class="error-message" th:if="${#fields.hasErrors('sellingPrice')}" 
+                                      th:errors="*{sellingPrice}">Selling price error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="gstPercentage">GST Percentage (%)</label>
+                                <input type="number" id="gstPercentage" th:field="*{gstPercentage}" 
+                                       class="form-control" 
+                                       step="0.01" min="0" max="100" placeholder="0.00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock & Status -->
+                    <div class="form-section">
+                        <h2 class="section-title">Stock & Status</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="quantity">Quantity <span class="required">*</span></label>
+                                <input type="number" id="quantity" th:field="*{quantity}" 
+                                       class="form-control" 
+                                       th:classappend="${#fields.hasErrors('quantity')} ? 'error' : ''"
+                                       min="0" placeholder="0" required>
+                                <span class="error-message" th:if="${#fields.hasErrors('quantity')}" 
+                                      th:errors="*{quantity}">Quantity error</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="isActive">Status</label>
+                                <select id="isActive" th:field="*{isActive}" class="form-control">
+                                    <option th:value="true">Active</option>
+                                    <option th:value="false">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-section">
+                        <h2 class="section-title">Additional Information</h2>
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea id="description" th:field="*{description}" 
+                                      class="form-control" 
+                                      rows="4" 
+                                      placeholder="Enter medicine description, usage instructions, etc."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <span th:text="${isEdit ? 'Update Medicine' : 'Add Medicine'}">Add Medicine</span>
+                        </button>
+                        <a th:href="@{/medicines}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 VetCare Plus System. All rights reserved.</p>
+        </div>
+    </footer>
+    <script th:src="@{/js/theme-switcher.js}"></script>
+</body>
+</html>

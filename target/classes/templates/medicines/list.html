@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine List - VetCare Plus</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/themes.css}">
+    <link rel="stylesheet" th:href="@{/css/themes.css}">
+    <link rel="stylesheet" th:href="@{/css/modal.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a th:href="@{/medicines}" class="brand-link">
+                    <span class="brand-icon">💊</span>
+                    <span class="brand-text">VetCare Plus</span>
+                </a>
+            </div>
+            <div class="navbar-menu">
+                <a th:href="@{/medicines}" class="nav-link">Medicines</a>
+                <a th:href="@{/sales}" class="nav-link">Sales</a>
+                <a th:href="@{/vaccinations}" class="nav-link">Vaccinations</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link">Admin</a>
+                
+                <!-- Theme Switcher -->
+                <div class="theme-switcher">
+                    <button id="theme-btn" class="theme-btn">
+                        <span class="theme-icon">🎨</span>
+                        <span class="theme-text">☀️ Light</span>
+                    </button>
+                    <div id="theme-dropdown" class="theme-dropdown">
+                        <div class="theme-option active" data-theme="light">
+                            <div class="theme-preview light"></div>
+                            <span>☀️ Light</span>
+                        </div>
+                        <div class="theme-option" data-theme="dark">
+                            <div class="theme-preview dark"></div>
+                            <span>🌙 Dark</span>
+                        </div>
+                        <div class="theme-option" data-theme="dragon">
+                            <div class="theme-preview dragon"></div>
+                            <span>🐉 Dragon</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit" class="nav-link">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success">
+                <span th:text="${successMessage}"></span>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-error">
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 th:text="${filterType != null ? filterType + ' Medicines' : 'All Medicines'}">All Medicines</h1>
+                <div class="header-actions">
+                    <a th:href="@{/medicines/export/excel}" class="btn btn-secondary">📊 Export Excel</a>
+                    <a th:href="@{/medicines/export/pdf}" class="btn btn-secondary">📄 Export PDF</a>
+                    <a th:href="@{/medicines/new}" class="btn btn-primary">+ Add New Medicine</a>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-content">
+                        <div class="stat-value" th:text="${totalCount}">0</div>
+                        <div class="stat-label">Total Medicines</div>
+                    </div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-content">
+                        <div class="stat-value" th:text="${lowStockCount}">0</div>
+                        <div class="stat-label">Low Stock</div>
+                    </div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-icon">⏰</div>
+                    <div class="stat-content">
+                        <div class="stat-value" th:text="${expiredCount}">0</div>
+                        <div class="stat-label">Expired</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="search-section">
+                <form th:action="@{/medicines/search}" method="get" class="search-form">
+                    <input type="text" name="name" th:value="${searchQuery}" placeholder="Search by medicine name..." class="search-input">
+                    <button type="submit" class="btn btn-secondary">Search</button>
+                </form>
+                <div class="filter-buttons">
+                    <a th:href="@{/medicines}" class="btn btn-outline">All</a>
+                    <a th:href="@{/medicines/expired}" class="btn btn-outline">Expired</a>
+                    <a th:href="@{/medicines/low-stock}" class="btn btn-outline">Low Stock</a>
+                    <a th:href="@{/medicines/out-of-stock}" class="btn btn-outline">Out of Stock</a>
+                </div>
+            </div>
+
+            <!-- Medicines Table -->
+            <div class="table-container">
+                <table class="medicine-table">
+                    <thead>
+                        <tr>
+                            <th>Barcode</th>
+                            <th>Name</th>
+                            <th>Manufacturer</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>MRP</th>
+                            <th>Selling Price</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${medicines.isEmpty()}">
+                            <td colspan="10" class="no-data">No medicines found</td>
+                        </tr>
+                        <tr th:each="medicine : ${medicines}">
+                            <td th:text="${medicine.barcode}">BAR001</td>
+                            <td>
+                                <strong th:text="${medicine.name}">Medicine Name</strong>
+                            </td>
+                            <td th:text="${medicine.manufacturer ?: '-'}">Manufacturer</td>
+                            <td th:text="${medicine.category ?: '-'}">Category</td>
+                            <td>
+                                <span class="quantity-badge" 
+                                      th:classappend="${medicine.outOfStock ? 'badge-danger' : (medicine.lowStock ? 'badge-warning' : 'badge-success')}"
+                                      th:text="${medicine.quantity}">0</span>
+                            </td>
+                            <td th:text="'₹' + ${#numbers.formatDecimal(medicine.mrp, 1, 2)}">₹0.00</td>
+                            <td th:text="'₹' + ${#numbers.formatDecimal(medicine.sellingPrice, 1, 2)}">₹0.00</td>
+                            <td th:text="${#temporals.format(medicine.expiryDate, 'dd-MMM-yyyy')}">01-Jan-2024</td>
+                            <td>
+                                <span class="status-badge" 
+                                      th:classappend="${medicine.expired ? 'badge-danger' : (medicine.expiryStatus == 'Expiring Soon' ? 'badge-warning' : 'badge-success')}"
+                                      th:text="${medicine.expiryStatus}">Valid</span>
+                            </td>
+                            <td class="action-buttons">
+                                <a th:href="@{/medicines/view/{id}(id=${medicine.id})}" class="btn-icon" title="View">👁️</a>
+                                <a th:href="@{/medicines/edit/{id}(id=${medicine.id})}" class="btn-icon" title="Edit">✏️</a>
+                                <form th:action="@{/medicines/delete/{id}(id=${medicine.id})}" method="post" style="display: inline;" 
+                                      onsubmit="return handleDelete(event, 'medicine')">
+                                    <button type="submit" class="btn-icon" title="Delete">🗑️</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 VetCare Plus System. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script th:src="@{/js/modal.js}"></script>
+    <script th:src="@{/js/theme-switcher.js}"></script>
+</body>
+</html>

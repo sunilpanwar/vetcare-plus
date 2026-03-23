@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit ? 'Edit Pet Type' : 'Add Pet Type'} + ' - VetCare Plus'">Add Pet Type - VetCare Plus</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/themes.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a th:href="@{/medicines}" class="brand-link">
+                    <span class="brand-icon">💊</span>
+                    <span class="brand-text">VetCare Plus</span>
+                </a>
+            </div>
+            <div class="navbar-menu">
+                <a th:href="@{/medicines}" class="nav-link">Medicines</a>
+                <a th:href="@{/sales}" class="nav-link">Sales</a>
+                <a th:href="@{/vaccinations}" class="nav-link">Vaccinations</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link">Admin</a>
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit" class="nav-link">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 th:text="${isEdit ? 'Edit Pet Type' : 'Add New Pet Type'}">Add New Pet Type</h1>
+                <div class="header-actions">
+                    <a th:href="@{/admin/config/pet-types}" class="btn btn-secondary">← Back to Pet Types</a>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="form-container">
+                <form th:action="${isEdit ? '/admin/config/pet-types/' + petType.id : '/admin/config/pet-types'}" 
+                      th:object="${petType}" 
+                      method="post" 
+                      class="medicine-form">
+                    
+                    <div class="form-section">
+                        <h2>Pet Type Information</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="name">Pet Type Name *</label>
+                                <input type="text" id="name" th:field="*{name}" 
+                                       class="form-control" required
+                                       placeholder="e.g., Dog, Cat, Bird">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="displayOrder">Display Order</label>
+                                <input type="number" id="displayOrder" th:field="*{displayOrder}" 
+                                       class="form-control" min="0"
+                                       placeholder="0">
+                                <small style="color: #666;">Lower numbers appear first</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="active">Status *</label>
+                                <select id="active" th:field="*{active}" class="form-control" required>
+                                    <option th:value="true">Active</option>
+                                    <option th:value="false">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea id="description" th:field="*{description}" 
+                                      class="form-control" rows="3" 
+                                      placeholder="Optional description"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <span th:text="${isEdit ? 'Update Pet Type' : 'Create Pet Type'}">Create Pet Type</span>
+                        </button>
+                        <a th:href="@{/admin/config/pet-types}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 VetCare Plus. All rights reserved.</p>
+        </div>
+    </footer>
+    <script th:src="@{/js/theme-switcher.js}"></script>
+</body>
+</html>

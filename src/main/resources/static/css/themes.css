@@ -1,0 +1,233 @@
+/* ============================================
+   THEME SYSTEM - VetCare Plus
+   ============================================ */
+
+/* Light Theme (Default) */
+:root[data-theme="light"] {
+    --bg-primary: #f5f7fa;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #e9ecef;
+    --text-primary: #2c3e50;
+    --text-secondary: #6c757d;
+    --text-tertiary: #95a5a6;
+    --border-color: #dee2e6;
+    --shadow: rgba(0, 0, 0, 0.1);
+    --shadow-hover: rgba(0, 0, 0, 0.15);
+    
+    /* Brand Colors */
+    --brand-primary: #3498db;
+    --brand-primary-hover: #2980b9;
+    --brand-secondary: #2ecc71;
+    --brand-danger: #e74c3c;
+    --brand-warning: #f39c12;
+    --brand-info: #3498db;
+    
+    /* Status Colors */
+    --status-success: #27ae60;
+    --status-warning: #f39c12;
+    --status-danger: #e74c3c;
+    --status-info: #3498db;
+    
+    /* Card & Component Colors */
+    --card-bg: #ffffff;
+    --card-border: #e0e0e0;
+    --input-bg: #ffffff;
+    --input-border: #ced4da;
+    --input-focus: #3498db;
+    
+    /* Navbar */
+    --navbar-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --navbar-text: #ffffff;
+}
+
+/* Dark Theme */
+:root[data-theme="dark"] {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-tertiary: #0f3460;
+    --text-primary: #eaeaea;
+    --text-secondary: #b8b8b8;
+    --text-tertiary: #888888;
+    --border-color: #2d3748;
+    --shadow: rgba(0, 0, 0, 0.3);
+    --shadow-hover: rgba(0, 0, 0, 0.5);
+    
+    /* Brand Colors */
+    --brand-primary: #4a90e2;
+    --brand-primary-hover: #357abd;
+    --brand-secondary: #48bb78;
+    --brand-danger: #f56565;
+    --brand-warning: #ed8936;
+    --brand-info: #4299e1;
+    
+    /* Status Colors */
+    --status-success: #48bb78;
+    --status-warning: #ed8936;
+    --status-danger: #f56565;
+    --status-info: #4299e1;
+    
+    /* Card & Component Colors */
+    --card-bg: #16213e;
+    --card-border: #2d3748;
+    --input-bg: #0f3460;
+    --input-border: #2d3748;
+    --input-focus: #4a90e2;
+    
+    /* Navbar */
+    --navbar-bg: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%);
+    --navbar-text: #eaeaea;
+}
+
+/* Dragon Theme (Purple/Red) */
+:root[data-theme="dragon"] {
+    --bg-primary: #1a0a1f;
+    --bg-secondary: #2d1b3d;
+    --bg-tertiary: #3d2952;
+    --text-primary: #f0e6ff;
+    --text-secondary: #c9b3e0;
+    --text-tertiary: #9d7fb8;
+    --border-color: #4a3366;
+    --shadow: rgba(138, 43, 226, 0.2);
+    --shadow-hover: rgba(138, 43, 226, 0.4);
+    
+    /* Brand Colors */
+    --brand-primary: #9333ea;
+    --brand-primary-hover: #7e22ce;
+    --brand-secondary: #ec4899;
+    --brand-danger: #dc2626;
+    --brand-warning: #f59e0b;
+    --brand-info: #8b5cf6;
+    
+    /* Status Colors */
+    --status-success: #10b981;
+    --status-warning: #f59e0b;
+    --status-danger: #ef4444;
+    --status-info: #8b5cf6;
+    
+    /* Card & Component Colors */
+    --card-bg: #2d1b3d;
+    --card-border: #4a3366;
+    --input-bg: #1a0a1f;
+    --input-border: #4a3366;
+    --input-focus: #9333ea;
+    
+    /* Navbar */
+    --navbar-bg: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+    --navbar-text: #f0e6ff;
+}
+
+/* Theme Switcher Button */
+.theme-switcher {
+    position: relative;
+    display: inline-block;
+}
+
+.theme-btn {
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.theme-btn:hover {
+    background: var(--bg-tertiary);
+    border-color: var(--brand-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow-hover);
+}
+
+.theme-icon {
+    font-size: 1.2rem;
+}
+
+.theme-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5rem;
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px var(--shadow-hover);
+    min-width: 180px;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+}
+
+.theme-dropdown.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.theme-option {
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.theme-option:last-child {
+    border-bottom: none;
+}
+
+.theme-option:hover {
+    background: var(--bg-tertiary);
+    padding-left: 1.25rem;
+}
+
+.theme-option.active {
+    background: var(--brand-primary);
+    color: white;
+    font-weight: 600;
+}
+
+.theme-option.active:hover {
+    background: var(--brand-primary-hover);
+}
+
+.theme-preview {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+}
+
+.theme-preview.light {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.theme-preview.dark {
+    background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%);
+}
+
+.theme-preview.dragon {
+    background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+}
+
+/* Smooth transitions for theme changes */
+* {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Override specific elements that shouldn't transition */
+.theme-dropdown,
+.theme-btn,
+.theme-option {
+    transition: all 0.3s ease !important;
+}

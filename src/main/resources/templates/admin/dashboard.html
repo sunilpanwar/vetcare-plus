@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - VetCare Plus</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/themes.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a th:href="@{/medicines}" class="brand-link">
+                    <span class="brand-icon">💊</span>
+                    <span class="brand-text">VetCare Plus</span>
+                </a>
+            </div>
+            <div class="navbar-menu">
+                <a th:href="@{/medicines}" class="nav-link">Medicines</a>
+                <a th:href="@{/sales}" class="nav-link">Sales</a>
+                <a th:href="@{/vaccinations}" class="nav-link">Vaccinations</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link active">Admin</a>
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit" class="nav-link">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>Admin Dashboard</h1>
+            </div>
+
+            <!-- Admin Menu Cards -->
+            <div class="stats-grid">
+                <a th:href="@{/admin/users}" class="stat-card" style="text-decoration: none; cursor: pointer;">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <div class="stat-label" style="font-size: 1.2rem; font-weight: 600;">User Management</div>
+                        <div style="color: #666; margin-top: 0.5rem;">Manage users, roles, and permissions</div>
+                    </div>
+                </a>
+
+                <a th:href="@{/admin/config/pet-types}" class="stat-card" style="text-decoration: none; cursor: pointer;">
+                    <div class="stat-icon">🐾</div>
+                    <div class="stat-content">
+                        <div class="stat-label" style="font-size: 1.2rem; font-weight: 600;">Pet Types</div>
+                        <div style="color: #666; margin-top: 0.5rem;">Configure available pet types</div>
+                    </div>
+                </a>
+
+                <a th:href="@{/admin/config/vaccine-types}" class="stat-card" style="text-decoration: none; cursor: pointer;">
+                    <div class="stat-icon">💉</div>
+                    <div class="stat-content">
+                        <div class="stat-label" style="font-size: 1.2rem; font-weight: 600;">Vaccine Types</div>
+                        <div style="color: #666; margin-top: 0.5rem;">Configure available vaccine types</div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="page-header" style="margin-top: 2rem;">
+                <h2>System Overview</h2>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <div class="stat-value" th:text="${totalUsers ?: 0}">0</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🐾</div>
+                    <div class="stat-content">
+                        <div class="stat-value" th:text="${totalPetTypes ?: 0}">0</div>
+                        <div class="stat-label">Pet Types</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">💉</div>
+                    <div class="stat-content">
+                        <div class="stat-value" th:text="${totalVaccineTypes ?: 0}">0</div>
+                        <div class="stat-label">Vaccine Types</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 VetCare Plus. All rights reserved.</p>
+        </div>
+    </footer>
+    <script th:src="@{/js/theme-switcher.js}"></script>
+</body>
+</html>
